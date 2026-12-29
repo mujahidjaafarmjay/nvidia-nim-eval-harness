@@ -49,6 +49,7 @@ class TaskResult:
     check_details: dict[str, bool]
     response_preview: str
     error: str | None = None
+    used_reasoning_fallback: bool = False
 
 
 def get_api_key() -> str:
@@ -153,8 +154,9 @@ def evaluate_model(
     model: str,
     tasks: list[dict[str, Any]],
     api_key: str,
-    max_tokens: int = 512,
+    max_tokens: int = 2048,
     temperature: float = 0.0,
+    timeout: int = 45,
 ) -> list[TaskResult]:
     results: list[TaskResult] = []
     for task in tasks:
@@ -172,13 +174,22 @@ def evaluate_model(
         }
         start = time.perf_counter()
         try:
-            resp = call_nim("/chat/completions", api_key=api_key, payload=payload)
+            resp = call_nim("/chat/completions", api_key=api_key, payload=payload, timeout=timeout)
             latency_ms = int((time.perf_counter() - start) * 1000)
             choice = (resp.get("choices") or [{}])[0]
             msg = choice.get("message") or {}
-            content = (msg.get("content") or msg.get("reasoning_content") or "").strip()
+            final_content = (msg.get("content") or "").strip()
+            used_fallback = False
+            if not final_content:
+                final_content = (msg.get("reasoning_content") or "").strip()
+                used_fallback = bool(final_content)
+            content = final_content
             usage = resp.get("usage") or {}
             score, passed, details = score_response(content, task.get("checks", {}))
+            if used_fallback:
+                details["no_reasoning_truncation"] = False
+                passed = False
+                score = round(sum(1 for v in details.values() if v) / len(details), 3)
             preview = content[:240].replace("\n", " ") + ("..." if len(content) > 240 else "")
             results.append(
                 TaskResult(
@@ -193,10 +204,11 @@ def evaluate_model(
                     completion_tokens=int(usage.get("completion_tokens", 0)),
                     check_details=details,
                     response_preview=preview,
+                    used_reasoning_fallback=used_fallback,
                 )
             )
-            status = "PASS" if passed else "PARTIAL"
-            print(f"  [{status}] {task['id']} | score={score:.2f} | {latency_ms}ms")
+            tag = "TRUNC" if used_fallback else ("PASS" if passed else "PARTIAL")
+            print(f"  [{tag}] {task['id']} | score={score:.2f} | {latency_ms}ms")
         except urllib.error.HTTPError as exc:
             latency_ms = int((time.perf_counter() - start) * 1000)
             err_text = exc.read().decode("utf-8", errors="replace")[:240]
@@ -295,7 +307,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Evaluate NVIDIA NIM models with rubric-based checks.")
     parser.add_argument("--tasks", default="tasks.json", help="Path to tasks JSON file.")
     parser.add_argument("--models", default=",".join(DEFAULT_MODELS), help="Comma-separated NIM model IDs.")
-    parser.add_argument("--max-tokens", type=int, default=512, help="Max completion tokens per task.")
+    parser.add_argument("--max-tokens", type=int, default=2048, help="Max completion tokens per task (higher avoids reasoning truncation).")
+    parser.add_argument("--timeout", type=int, default=45, help="Per-request HTTP timeout in seconds.")
     parser.add_argument("--output-dir", default="results", help="Directory to write JSON and Markdown reports.")
     parser.add_argument("--list-models", action="store_true", help="List available models from NVIDIA NIM API.")
     args = parser.parse_args()
@@ -306,7 +319,7 @@ def main() -> int:
         return 1
 
     if args.list_models:
-        data = call_nim("/models", api_key=api_key)
+        data = call_nim("/models", api_key=api_key, timeout=args.timeout)
         for m in data.get("data", []):
             print(m.get("id"))
         return 0
@@ -318,7 +331,7 @@ def main() -> int:
     all_results: list[TaskResult] = []
     for model in models:
         print(f"\nEvaluating model: {model} ({len(tasks)} tasks)")
-        all_results.extend(evaluate_model(model, tasks, api_key=api_key, max_tokens=args.max_tokens))
+        all_results.extend(evaluate_model(model, tasks, api_key=api_key, max_tokens=args.max_tokens, timeout=args.timeout))
 
     generated_at = datetime.now(timezone.utc).isoformat()
     out_dir = Path(args.output_dir)
