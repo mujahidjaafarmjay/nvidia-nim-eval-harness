@@ -1,0 +1,58 @@
+[
+  {
+    "id": "py_mutable_default_bug",
+    "category": "code_review",
+    "title": "Spot mutable default argument bug",
+    "prompt": "Identify the bug in this Python function, explain why it happens, and provide the fixed code:\n\ndef add_item(item, bucket=[]):\n    bucket.append(item)\n    return bucket",
+    "checks": {
+      "must_include_any": ["mutable default", "default argument", "shared across calls", "same list"],
+      "must_include_all": ["None"],
+      "extract_python_ast": true,
+      "max_words": 220
+    }
+  },
+  {
+    "id": "py_on_duplicates",
+    "category": "algorithms",
+    "title": "O(n) duplicate detection with edge cases",
+    "prompt": "Write a Python function `find_duplicates(nums: list[int]) -> list[int]` that returns unique duplicate values in O(n) average time while preserving order of first duplicate discovery. Handle empty lists gracefully. Reply with only a Python code block.",
+    "checks": {
+      "must_include_all": ["def find_duplicates", "set"],
+      "extract_python_ast": true,
+      "max_words": 180
+    }
+  },
+  {
+    "id": "structured_json_constraint",
+    "category": "instruction_following",
+    "title": "Strict JSON schema output (no fences)",
+    "prompt": "Return ONLY a valid raw JSON object (no markdown fences, no extra prose) with exactly these keys: \"language\" (string: \"python\"), \"is_compiled_only\" (boolean: false), \"strengths\" (array of 3 short strings).",
+    "checks": {
+      "require_raw_json": true,
+      "required_json_keys": ["language", "is_compiled_only", "strengths"],
+      "forbid_substrings": ["```"]
+    }
+  },
+  {
+    "id": "py_late_binding_closure",
+    "category": "code_review",
+    "title": "Late-binding closure in loop",
+    "prompt": "What does `[f() for f in [lambda: i for i in range(3)]]` return in Python, why, and how do you fix it so it returns `[0, 1, 2]`? Keep your answer concise.",
+    "checks": {
+      "must_include_all": ["2", "late"],
+      "must_include_any": ["i=i", "i = i", "default argument", "functools.partial"],
+      "max_words": 180
+    }
+  },
+  {
+    "id": "llm_eval_rubric_check",
+    "category": "llm_evaluation",
+    "title": "Rubric-based bug & hallucination review",
+    "prompt": "A student wrote: `result = my_list.sort().reverse()`. Explain in 2 sentences why this raises an AttributeError in Python and give the correct expression.",
+    "checks": {
+      "must_include_all": ["None"],
+      "must_include_any": ["in-place", "in place", "sorted(", "sort(reverse=True)"],
+      "max_words": 120
+    }
+  }
+]

@@ -1,0 +1,99 @@
+{
+  "generated_at": "2026-12-29T15:25:35.486152+00:00",
+  "endpoint": "https://integrate.api.nvidia.com/v1",
+  "results": [
+    {
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "task_id": "py_mutable_default_bug",
+      "category": "code_review",
+      "title": "Spot mutable default argument bug",
+      "passed": false,
+      "score": 0.75,
+      "latency_ms": 7947,
+      "prompt_tokens": 69,
+      "completion_tokens": 512,
+      "check_details": {
+        "includes:None": true,
+        "includes_any_key_concept": true,
+        "within_max_words(220)": false,
+        "valid_python_syntax": true
+      },
+      "response_preview": "Here's a thinking process:  1.  **Analyze the User's Request:**    - Identify the bug in the given Python function    - Explain why it happens    - Provide the fixed code    - Follow formatting rules strictly (as a precise software engineer...",
+      "error": null
+    },
+    {
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "task_id": "py_on_duplicates",
+      "category": "algorithms",
+      "title": "O(n) duplicate detection with edge cases",
+      "passed": false,
+      "score": 0.25,
+      "latency_ms": 21573,
+      "prompt_tokens": 83,
+      "completion_tokens": 512,
+      "check_details": {
+        "includes:def find_duplicates": false,
+        "includes:set": true,
+        "within_max_words(180)": false,
+        "valid_python_syntax": false
+      },
+      "response_preview": "Here's a thinking process:  1.  **Analyze the Requirements:**    - Function name: `find_duplicates`    - Input: `nums: list[int]`    - Output: `list[int]` - unique duplicate values    - Constraints: O(n) average time complexity    - Must pr...",
+      "error": null
+    },
+    {
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "task_id": "structured_json_constraint",
+      "category": "instruction_following",
+      "title": "Strict JSON schema output (no fences)",
+      "passed": true,
+      "score": 1.0,
+      "latency_ms": 5646,
+      "prompt_tokens": 87,
+      "completion_tokens": 296,
+      "check_details": {
+        "forbids:```": true,
+        "valid_raw_json": true,
+        "has_required_json_keys": true
+      },
+      "response_preview": "{\"language\": \"python\", \"is_compiled_only\": false, \"strengths\": [\"readable\", \"versatile\", \"extensive libraries\"]}",
+      "error": null
+    },
+    {
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "task_id": "py_late_binding_closure",
+      "category": "code_review",
+      "title": "Late-binding closure in loop",
+      "passed": false,
+      "score": 0.5,
+      "latency_ms": 13072,
+      "prompt_tokens": 82,
+      "completion_tokens": 512,
+      "check_details": {
+        "includes:2": true,
+        "includes:late": false,
+        "includes_any_key_concept": true,
+        "within_max_words(180)": false
+      },
+      "response_preview": "Here, the user asks: \"What does `[f() for f in [lambda: i for i in range(3)]]` return in Python, why, and how do you fix it so it returns `[0, 1, 2]`? Keep your answer concise.\"  We need to answer concisely, following formatting rules stric...",
+      "error": null
+    },
+    {
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "task_id": "llm_eval_rubric_check",
+      "category": "llm_evaluation",
+      "title": "Rubric-based bug & hallucination review",
+      "passed": false,
+      "score": 0.667,
+      "latency_ms": 9222,
+      "prompt_tokens": 64,
+      "completion_tokens": 512,
+      "check_details": {
+        "includes:None": true,
+        "includes_any_key_concept": true,
+        "within_max_words(120)": false
+      },
+      "response_preview": "Here, the user asks me to explain in 2 sentences why `result = my_list.sort().reverse()` raises an AttributeError in Python, and give the correct expression.  I need to provide a concise explanation in exactly 2 sentences, and then give the...",
+      "error": null
+    }
+  ]
+}
